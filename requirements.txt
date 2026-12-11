@@ -1,0 +1,13 @@
+folium==1.0.0
+geopandas==1.2.1
+h3==4.5.1
+ipykernel==7.4.0
+mapclassify==2.11.0
+matplotlib==3.11.2
+osmnx==2.2.0
+pyogrio==0.13.0
+pyproj==3.8.0
+rasterio==1.5.2
+requests==2.34.2
+scikit-learn==1.10.0
+shapely==2.2.0

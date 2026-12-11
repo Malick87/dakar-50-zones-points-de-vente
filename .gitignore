@@ -1,0 +1,30 @@
+# Données (stockées hors du dépôt)
+data/
+*.tif
+*.tiff
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.parquet
+*.zip
+*.csv.gz
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv*/
+.venv/
+
+# Système
+desktop.ini
+Thumbs.db
+
+# Journal personnel du projet (reste privé)
+Journal_Projet1_explications.docx
+docs/journal_projet1.md
+src/journal_word.py
+~$*.docx
