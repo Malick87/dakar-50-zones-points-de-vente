@@ -154,6 +154,23 @@ style = f"""
 </script>"""
 m.get_root().header.add_child(folium.Element(style))
 
+# Titre de l'onglet et aperçu du lien quand on le partage (LinkedIn, WhatsApp, Facebook…)
+SITE = "https://malick87.github.io/dakar-50-zones-points-de-vente"
+TITRE_PAGE = "Où ouvrir 50 points de vente à Dakar ? Carte interactive"
+DESCRIPTION = ("50 zones proposées pour ouvrir un point de vente à Dakar, notées sur 100 selon les habitants "
+               "autour, la concurrence et l'accès aux grandes routes. Analyse GeoAI sur données ouvertes.")
+meta = f"""
+<title>{TITRE_PAGE}</title>
+<meta name="description" content="{DESCRIPTION}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{TITRE_PAGE}">
+<meta property="og:description" content="{DESCRIPTION}">
+<meta property="og:url" content="{SITE}/outputs/carte_50_zones.html">
+<meta property="og:image" content="{SITE}/outputs/etape5_carte_note_50_zones.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">"""
+m.get_root().header.add_child(folium.Element(meta))
+
 legende = f"""
 <details id="legende" class="panneau" open>
   <summary style="font-weight:bold">Légende</summary>
