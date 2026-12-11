@@ -4,8 +4,8 @@ Projet GeoAI construit uniquement sur des **données ouvertes**. Il découpe le 
 (19 communes, 1,28 million d'habitants) en petites cases hexagonales d'environ 0,1 km², donne à
 chaque case une note sur 100, puis propose **50 zones** où ouvrir un point de vente.
 
-**Résultat :** [carte web interactive](outputs/carte_50_zones.html) (un seul fichier HTML, à ouvrir
-dans un navigateur) et [tableau des 50 zones](outputs/etape5_50_zones.csv).
+**Résultat :** 👉 **[voir la carte interactive en ligne](https://malick87.github.io/dakar-50-zones-points-de-vente/outputs/carte_50_zones.html)**
+(cliquez sur un rond rouge pour lire la fiche d'une zone) et [tableau des 50 zones](outputs/etape5_50_zones.csv).
 
 ![Note de chaque case et les 50 zones proposées](outputs/etape5_carte_note_50_zones.png)
 
