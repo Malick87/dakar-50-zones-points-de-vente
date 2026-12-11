@@ -5,6 +5,7 @@ Sortie : outputs/carte_50_zones.html
 
 Usage : python src/etape6_carte_web.py <dossier_data_projet>
 """
+import re
 import sys
 from pathlib import Path
 
@@ -126,31 +127,74 @@ cases = "".join(
     f'<div style="display:flex;align-items:center;margin:2px 0"><span style="display:inline-block;width:18px;'
     f'height:12px;background:{c};border:1px solid #999;margin-right:6px"></span>{a} à {b}</div>'
     for c, a, b in zip(couleurs[::-1], bornes[-2::-1], bornes[:0:-1]))
+# Titre et légende repliables (<details>) : ouverts sur ordinateur, repliés sur téléphone.
+TELEPHONE = "(max-width: 640px)"
+style = f"""
+<style>
+  .panneau {{position:fixed;z-index:650;background:white;border-radius:6px;
+             box-shadow:0 1px 5px rgba(0,0,0,.35);font-family:Arial}}
+  .panneau summary {{cursor:pointer;list-style:none}}
+  .panneau summary::-webkit-details-marker {{display:none}}
+  .panneau summary::after {{content:" ▾";color:#888;font-size:12px}}
+  .panneau[open] summary::after {{content:" ▴"}}
+  #titre {{top:12px;left:55px;padding:10px 14px;max-width:380px}}
+  #legende {{bottom:45px;left:12px;padding:8px 10px;font-size:12px}}
+  @media {TELEPHONE} {{
+    #titre {{left:50px;right:58px;max-width:none;padding:7px 10px}}
+    #titre summary {{font-size:13.5px !important}}
+    #legende {{bottom:38px;left:8px}}
+  }}
+</style>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {{
+    if (window.matchMedia("{TELEPHONE}").matches) {{
+      document.querySelectorAll("details.panneau").forEach(function (d) {{ d.removeAttribute("open"); }});
+    }}
+  }});
+</script>"""
+m.get_root().header.add_child(folium.Element(style))
+
 legende = f"""
-<div style="position:fixed;bottom:45px;left:12px;z-index:650;background:white;padding:8px 10px;
-            border-radius:6px;box-shadow:0 1px 5px rgba(0,0,0,.35);font:12px Arial">
-  <div style="font-weight:bold;margin-bottom:4px">Note de la case sur 100</div>
+<details id="legende" class="panneau" open>
+  <summary style="font-weight:bold">Légende</summary>
+  <div style="font-weight:bold;margin:4px 0">Note de la case sur 100</div>
   {cases}
   <div style="display:flex;align-items:center;margin-top:6px"><span style="display:inline-block;width:16px;
        height:16px;border-radius:8px;background:#d7301f;border:2px solid white;box-shadow:0 0 2px #555;
        margin-right:6px"></span>Zone proposée (n° = rang)</div>
-</div>"""
+</details>"""
 m.get_root().html.add_child(folium.Element(legende))
 
 titre = """
-<div style="position:fixed;top:12px;left:55px;z-index:650;background:white;padding:10px 14px;
-            border-radius:6px;box-shadow:0 1px 5px rgba(0,0,0,.35);font-family:Arial;max-width:380px">
-  <div style="font-size:16px;font-weight:bold;color:#1F4E79">Où ouvrir 50 nouveaux points de vente à Dakar ?</div>
+<details id="titre" class="panneau" open>
+  <summary style="font-size:16px;font-weight:bold;color:#1F4E79">Où ouvrir 50 nouveaux points de vente à Dakar ?</summary>
   <div style="font-size:12px;margin-top:4px">Chaque case (~0,1 km²) reçoit une note sur 100 : habitants autour (50 pts),
-  concurrence connue (30 pts), accès à un grand axe (20 pts). <b>Cliquez sur un rond rouge</b> pour lire la fiche d'une zone.</div>
+  concurrence connue (30 pts), accès à un grand axe (20 pts). <b>Touchez ou cliquez sur un rond rouge</b> pour lire la
+  fiche d'une zone.</div>
   <div style="font-size:10.5px;color:#555;margin-top:6px">Sources : ANSD (RGPH-5 2023, limites administratives),
   Google Open Buildings v3 (CC BY 4.0), © contributeurs OpenStreetMap (ODbL), Overture Maps (CDLA 2.0).
   Données ouvertes uniquement.</div>
-</div>"""
+</details>"""
 m.get_root().html.add_child(folium.Element(titre))
 folium.LayerControl(collapsed=False).add_to(m)
 m.fit_bounds([[14.66, -17.54], [14.79, -17.40]])
 
 out = projet / "outputs" / "carte_50_zones.html"
 m.save(out)
+
+# Sur téléphone : choix des couches replié en icône, marges des fiches adaptées au petit écran.
+# (folium écrit ces options en JSON fixe ; on les remplace par une expression évaluée dans le navigateur)
+html = out.read_text(encoding="utf-8")
+tel = f'window.matchMedia("{TELEPHONE}").matches'
+remplacements = {
+    r'"collapsed":\s*false': f'"collapsed": {tel}',
+    r'"autoPanPaddingTopLeft":\s*\[\s*30,\s*190,?\s*\]': f'"autoPanPaddingTopLeft": ({tel} ? [10, 80] : [30, 190])',
+    r'"autoPanPaddingBottomRight":\s*\[\s*230,\s*30,?\s*\]':
+        f'"autoPanPaddingBottomRight": ({tel} ? [10, 20] : [230, 30])',
+}
+for motif, apres in remplacements.items():
+    html, n = re.subn(motif, apres, html)
+    if n == 0:
+        raise SystemExit(f"Option introuvable dans le HTML : {motif}")
+out.write_text(html, encoding="utf-8")
 print("Écrit :", out, f"({out.stat().st_size / 1e6:.1f} Mo)")
